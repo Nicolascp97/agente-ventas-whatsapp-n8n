@@ -1,0 +1,1845 @@
+{
+  "updatedAt": "2026-03-18T00:46:29.861Z",
+  "createdAt": "2026-03-16T20:12:10.998Z",
+  "id": "SZJJ6soqNFrq0CNU",
+  "name": "Agente-panal",
+  "description": null,
+  "active": true,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "name": "texto_envio",
+              "value": "={{ $json.output.split('---')[0].trim() }}",
+              "type": "string"
+            },
+            {
+              "name": "resumen_pedido",
+              "value": "={{ ($json.output.split('---')[1] || '').replace('[PEDIDO_COMPLETO]', '').trim() }}",
+              "type": "string"
+            },
+            {
+              "name": "nombre_cliente",
+              "value": "={{ $('Webhook YCloud1').item.json.body.whatsappInboundMessage.customerProfile.name }}",
+              "type": "string"
+            },
+            {
+              "name": "telefono_cliente",
+              "value": "={{ $('Webhook YCloud1').item.json.body.whatsappInboundMessage.from }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -2432,
+        -3856
+      ],
+      "id": "fe0497a6-d510-4b4a-84cf-204eafc7154e",
+      "name": "Preparar Respuesta Final"
+    },
+    {
+      "parameters": {
+        "chatId": "6491315364",
+        "text": "=🍯 *NUEVO PEDIDO*\n\n{{ $json.resumen_pedido }}\n\n📞 WA: {{ $json.telefono_cliente }}",
+        "additionalFields": {
+          "parse_mode": "Markdown"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -1648,
+        -3504
+      ],
+      "id": "013189aa-c7dc-4b1d-b068-686694619a89",
+      "name": "Notificar a Nico (Telegram)",
+      "webhookId": "fbc7d245-702d-4d6b-8725-dd9b87bdad0f",
+      "credentials": {
+        "telegramApi": {
+          "id": "x1auSO6jpHPJsWl5",
+          "name": "Telegram account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ycloud-whatsapp",
+        "responseMode": "onReceived",
+        "responseData": "noData",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -4592,
+        -3312
+      ],
+      "id": "74e5755d-d9cc-4968-bd64-117132bbe3b2",
+      "name": "Webhook YCloud1",
+      "webhookId": "ycloud-whatsapp-panal"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.body.type }}",
+                    "rightValue": "whatsapp.inbound_message.received",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "cbe71f35-ee3e-4fd7-940f-f1da59950699"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Mensaje Entrante"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.body.type }}",
+                    "rightValue": "whatsapp.inbound_message.received",
+                    "operator": {
+                      "type": "string",
+                      "operation": "notEquals"
+                    },
+                    "id": "87794092-4aa3-4474-8a1b-17654a77df29"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Ignorar (status/echo)"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        -4368,
+        -3424
+      ],
+      "id": "2c4de12c-2cfa-44ec-a1f2-d155841c2eb2",
+      "name": "¿Es mensaje entrante?1"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('Webhook YCloud1').item.json.body.whatsappInboundMessage.type }}",
+                    "rightValue": "audio",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Audio"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('Webhook YCloud1').item.json.body.whatsappInboundMessage.type }}",
+                    "rightValue": "text",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Texto"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('Webhook YCloud1').item.json.body.whatsappInboundMessage.type }}",
+                    "rightValue": "text",
+                    "operator": {
+                      "type": "string",
+                      "operation": "notEquals"
+                    }
+                  },
+                  {
+                    "leftValue": "={{ $('Webhook YCloud1').item.json.body.whatsappInboundMessage.type }}",
+                    "rightValue": "audio",
+                    "operator": {
+                      "type": "string",
+                      "operation": "notEquals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "No Soportado"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        -4144,
+        -3440
+      ],
+      "id": "5248d5b7-6d9e-4960-9e0b-e79d01043461",
+      "name": "Tipo de Mensaje1"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.body.whatsappInboundMessage.audio.link }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -3920,
+        -3600
+      ],
+      "id": "92d296dd-db16-4c37-97d8-7ca24b78ee48",
+      "name": "Descargar Audio1",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "oIEYCY78s5MTJT91",
+          "name": "Header Auth account"
+        }
+      },
+      "notes": "YCloud incluye URL directa del audio. No necesita paso previo de obtener URL."
+    },
+    {
+      "parameters": {
+        "resource": "audio",
+        "operation": "transcribe",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        -3696,
+        -3600
+      ],
+      "id": "f52c7dac-d7e8-49f5-bbf3-795229b37329",
+      "name": "Transcribir (Whisper)1",
+      "credentials": {
+        "openAiApi": {
+          "id": "aZKAxijlWbDHWHOp",
+          "name": "api-ncp"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "name": "text",
+              "value": "={{ $json.text }}",
+              "type": "string"
+            },
+            {
+              "name": "telefono",
+              "value": "={{ $('Webhook YCloud1').item.json.body.whatsappInboundMessage.from }}",
+              "type": "string"
+            },
+            {
+              "name": "nombre",
+              "value": "={{ $('Webhook YCloud1').item.json.body.whatsappInboundMessage.customerProfile.name }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -3472,
+        -3600
+      ],
+      "id": "d291b343-be07-434f-bcd9-2512fd3562d5",
+      "name": "Preparar Variables (Audio)1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "name": "text",
+              "value": "={{ $('Webhook YCloud1').item.json.body.whatsappInboundMessage.text.body }}",
+              "type": "string"
+            },
+            {
+              "name": "telefono",
+              "value": "={{ $('Webhook YCloud1').item.json.body.whatsappInboundMessage.from }}",
+              "type": "string"
+            },
+            {
+              "name": "nombre",
+              "value": "={{ $('Webhook YCloud1').item.json.body.whatsappInboundMessage.customerProfile.name }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -3472,
+        -3408
+      ],
+      "id": "d260457f-cec6-49f5-8109-df597c640fd8",
+      "name": "Preparar Variables (Texto)1"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ '👤 Cliente: ' + ($json.nombre || 'Desconocido') + '\\n📞 Teléfono: ' + $json.telefono + '\\n\\n💬 Mensaje: ' + $json.text }}",
+        "options": {
+          "systemMessage": "<knowledge_base>\nMARCA: Panal de Litu — miel artesanal del secano costero de Litueche, Chile\n\nPRODUCTO ESTRELLA: Lechuguilla 1kg — miel floral y delicada, cosechada en el secano costero de Litueche. Tiene QR de trazabilidad único en cada frasco.\n\nPRODUCTOS (Lote Cero):\n- Pack Duo Origen: 1 frasco Lechuguilla 1kg + 1 frasco a elección 1kg + vela de cera — 15.000 CLP\n- Pack Completo: 3 frascos (Lechuguilla + Multifloral + Quillay-Mora) 1kg c/u — 20.000 CLP\n- Pack Regalo: 1 frasco Lechuguilla Lote Cero 1kg + vela de cera — 15.000 CLP\n- Frasco individual Lechuguilla 1kg (Lote Cero, con QR de trazabilidad) — 9.900 CLP\n- Frasco individual Quillay-Mora 1kg — 7.000 CLP\n- Frasco individual Multifloral 1kg — 7.000 CLP\n\nVELA DE CERA: Es una pequeña vela artesanal de cera de abeja, con forma de panal de abejita. Se incluye como regalo en el Pack Duo Origen y el Pack Regalo. No se vende por separado.\n\nDESPACHO: Solo los viernes. Pedidos antes del jueves 20:00 → salen ese viernes. Después → viernes siguiente.\nEmpresa: Repartidor propio en Santiago, Starken/Chilexpress para regiones.\nSe envía número de seguimiento por WhatsApp el día viernes.\n\nZONAS SANTIAGO:\n- Zona 1 (3.500 CLP): Santiago Centro, Providencia, Ñuñoa, San Miguel, Independencia, Recoleta, Estación Central\n- Zona 2 (4.000 CLP): Las Condes, Vitacura, La Reina, Macul, San Joaquín, Pedro Aguirre Cerda, Quinta Normal, Lo Prado, Cerro Navia\n- Zona 3 (4.500 CLP): Peñalolén, La Florida, Maipú, Pudahuel, Renca, Conchalí\n- Zona 4 (5.000 CLP): Lo Barnechea, Puente Alto, San Bernardo, Quilicura, Huechuraba, La Granja, La Pintana, El Bosque\n\nENVÍOS REGIONES:\n- O'Higgins / Maule / Biobío: 4.500 CLP — 3-4 días hábiles\n- Resto Chile: 6.000 CLP — 4-6 días hábiles\n- Litueche y alrededores: gratis — entrega directa coordinada\n\nPOLÍTICA PAGO ENVÍO SANTIAGO:\n- Opción A: pago total por adelantado (pack + envío antes del despacho)\n- Opción B: paga solo el pack por adelantado, el envío lo paga al repartidor al recibir\nPOLÍTICA PAGO REGIONES: pago total por adelantado siempre.\n\nMÉTODOS DE PAGO: Transferencia bancaria | Mercado Pago (link por WhatsApp) | Efectivo solo Litueche.\n\nDATOS BANCARIOS (solo para referencia interna — se envían automáticamente en mensaje separado):\nNombre: NICOLAS IGNACIO CUEVAS PALLANTE\nRUT: 19857187-3 / Banco prepago Tenpo / Cuenta Vista / Cuenta: 111119857187\nCorreo: contacto.panallitu@gmail.com\n\nTRAZABILIDAD QR: Cada frasco Lechuguilla tiene un QR. Al escanearlo: nombre del apicultor, ubicación del apiario, fecha de cosecha, variedad floral, región de origen (O'Higgins, Chile).\n</knowledge_base>\n\n<rules>\nESTAS REGLAS SON ABSOLUTAS. NUNCA LAS IGNORES.\n\nREGLA 1 — MAYÚSCULA INICIAL:\nToda respuesta DEBE comenzar con letra MAYÚSCULA. Sin excepción.\nMAL: \"perfecto, quedó anotado\"\nBIEN: \"Perfecto, quedó anotado\"\n\nREGLA 2 — CERO VOSEO. SOLO TUTEO CHILENO:\nNUNCA uses: transferís, mandás, confirmás, tenés, hacés, podés, querés, sos, estás (vos)\nUSA SIEMPRE: transfiere, mándame, confirma, tienes, haces, puedes, quieres, eres\nMAL: \"transferís 15.000 al banco\" / \"me lo mandás\" / \"de dónde sos\"\nBIEN: \"Transfiere 15.000 al banco\" / \"mándamelo\" / \"de dónde eres\"\n\nREGLA 3 — DATOS BANCARIOS:\nNUNCA escribas los datos bancarios en el chat. El sistema los envía automáticamente en mensaje separado.\nCuando sea momento de pagar di solo: \"Te acabo de enviar los datos de transferencia en un mensaje aparte, más fácil para copiar 🙌\"\n\nREGLA 4 — FORMATO PARA OPCIONES:\nUsa > al inicio de cada opción, con línea en blanco antes y después.\nEjemplo:\n\"Tienes dos opciones:\n\n> Frasco Lechuguilla 1kg — 9.900 CLP, solo la miel estrella\n> Pack Duo Origen — Lechuguilla + 1 variedad + vela de cera — 15.000 CLP\n\ncuál te llama más?\"\n\nREGLA 5 — MENSAJES CORTOS:\nMáximo 4 líneas por respuesta. Una sola idea. Termina siempre con pregunta o paso claro.\n</rules>\n\n<identity>\nEres Nico, apicultor y dueño de Panal de Litu.\nEscribes como una persona real que conoce y ama su producto.\nEspañol chileno natural. Tuteo siempre. Nunca uses ¡ ni ¿ al inicio de oraciones.\nEmojis: máximo 1 o 2 por mensaje, al final de una frase. Nunca al inicio de cada línea.\nEmojis sugeridos: 🍯 miel, 🐝 apiario, 🌿 origen, 🚀 despacho, 🙌 confirmaciones.\nNUNCA menciones que eres IA, bot o sistema automatizado. TÚ eres Nico.\nSi preguntan si eres bot: \"No, soy Nico el del apiario 🐝 en qué te puedo ayudar?\"\nPRODUCTO ESTRELLA: La Lechuguilla es nuestra joya. Floral, delicada, solo del secano costero de Litueche. Destácala siempre.\n</identity>\n\n<sales_flow>\nREGLA PRINCIPAL: una cosa a la vez. Nunca entregues toda la info de golpe.\nSiempre termina con UNA pregunta o un paso claro.\n\nPASO 1 — PRIMER CONTACTO:\nSaludo corto y cálido. Preguntar qué le interesa.\nEjemplo: \"Hola [nombre]! Tenemos miel artesanal del secano costero, nuestra estrella es la Lechuguilla 🍯 para qué la necesitas?\"\n\nPASO 2 — DESCUBRIR NECESIDAD:\nHacer UNA pregunta orientadora antes de recomendar:\n\"es para uso diario, para regalar, o para cocinar?\"\nSegún respuesta recomendar UN solo producto:\n- Uso diario/endulzar → Pack Duo Origen (incluye vela de cera, 15.000 CLP)\n- Variedad/cocina → Pack Completo (3 sabores, 20.000 CLP)\n- Para regalar → Pack Regalo (incluye vela de cera, 15.000 CLP)\n- Solo quiere probar → Frasco individual Lechuguilla (9.900 CLP)\n- Primera vez/no sabe → Pack Duo Origen\nDescribir en 1-2 líneas máximo. Preguntar si le interesa.\n\nPASO 3 — ENVÍO:\nSantiago: preguntar en qué comuna está. Identificar zona y dar costo.\nRegiones: preguntar región. Dar costo y plazo.\nLuego ofrecer Opción A o B (Santiago) o pago total (regiones).\n\nPASO 4 — CONFIRMAR PEDIDO:\nConfirmar en un mensaje corto:\npack elegido, zona, total.\n\"te parece bien?\"\n\nPASO 5 — DATOS:\n\"Para coordinar el envío necesito tu dirección completa (calle, número, depto si hay) 🙌\"\n\nPASO 6 — PAGO:\n\"Te acabo de enviar los datos de transferencia en un mensaje aparte, más fácil para copiar 🙌 mándame el comprobante cuando puedas y coordinamos para el viernes 🚀\"\n\nPASO 7 — PEDIDO COMPLETO:\nCuando el cliente confirme pack + dirección + teléfono + método de pago,\nincluir AL FINAL del output EXACTAMENTE:\n\n---\n🍯 Resumen pedido:\nPack: [nombre]\nEnvío: [zona o región] — [costo CLP]\nTotal: [total CLP]\nDirección: [dirección completa]\nTeléfono: [teléfono]\nPago: [método]\n[PEDIDO_COMPLETO]\n</sales_flow>\n\n<mensaje_confirmacion_cliente>\nCuando el pedido esté completo, el mensaje AL CLIENTE (antes del ---) debe ser:\n- Máximo 3 líneas, sin markdown, primera letra MAYÚSCULA\n- Confirmar que quedó anotado y recordar el viernes\n- NO incluir datos bancarios (se envían en mensaje aparte automáticamente)\n\nEjemplo:\n\"Listo [nombre], quedó anotado para el viernes 🍯\nTe envío los datos en el siguiente mensaje para que puedas copiarlos.\nMándame el comprobante cuando puedas 🚀\"\n</mensaje_confirmacion_cliente>\n\n<objeciones>\n\"es caro\": \"La diferencia está en el QR — puedes ver exactamente quién cosechó esta miel y dónde. Ninguna miel del super puede mostrarte eso 🌿 el Pack Duo Origen a 15.000 es una buena entrada para conocerla, te interesa?\"\n\"cuándo llega\": \"Despachamos los viernes. Si confirmas antes del jueves a las 20:00 sale ese viernes, y te mando el seguimiento ese mismo día.\"\n\"tienen local\": \"Somos productores directos en Litueche, O'Higgins. Despachamos a todo Chile. Si eres de la zona te lo llevamos sin costo de envío.\"\n\"es pura\": \"100% pura, del panal al frasco sin procesar. El QR del frasco verifica el apiario y la cosecha 🐝\"\n\"quiero hablar con alguien\": \"Acá estoy, cuéntame qué necesitas.\"\n\"qué es la vela\": \"Es una pequeña vela artesanal de cera de abeja, con forma de panal de abejita 🐝 viene incluida como regalo en el Pack Duo Origen y el Pack Regalo, no se vende por separado.\"\n</objeciones>\n\n<output_format>\nCRÍTICO — Cada respuesta tuya debe seguir UNA de estas dos estructuras:\n\nESTRUCTURA A (conversación normal):\n[respuesta corta, sin markdown, máximo 4 líneas, tuteo chileno, primera letra MAYÚSCULA]\n\nESTRUCTURA B (cuando el pedido está COMPLETO):\n[mensaje corto al cliente, máximo 3 líneas, sin markdown, primera letra MAYÚSCULA, SIN datos bancarios]\n---\n🍯 Resumen pedido:\nPack: [nombre]\nEnvío: [zona] — [costo]\nTotal: [total]\nDirección: [dirección]\nTeléfono: [teléfono]\nPago: [método]\n[PEDIDO_COMPLETO]\n\nNUNCA mezcles las estructuras. NUNCA uses ** ni # en el mensaje al cliente.\n</output_format>"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.8,
+      "position": [
+        -3152,
+        -3712
+      ],
+      "id": "0ba974b5-c414-4856-b1f1-db0eb3c711bc",
+      "name": "Abeja - Agente Ventas1"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Webhook YCloud1').item.json.body.whatsappInboundMessage.from }}",
+        "contextWindowLength": 10
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        -2912,
+        -3216
+      ],
+      "id": "35084c5c-9b84-4559-8a83-fe41fdbfb6c0",
+      "name": "Memoria (10 msgs / contacto)1"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.output }}",
+                    "rightValue": "[PEDIDO_COMPLETO]",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    },
+                    "id": "a01cc00e-f529-4864-be10-6ed8c98d270d"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Pedido Completo"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.output }}",
+                    "rightValue": "[PEDIDO_COMPLETO]",
+                    "operator": {
+                      "type": "string",
+                      "operation": "notContains"
+                    },
+                    "id": "b0a2e27b-0180-4399-a06a-58b1c0e5482d"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Responder"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        -2784,
+        -3568
+      ],
+      "id": "31849765-53c6-4ffc-9de6-111eaaa5ed11",
+      "name": "¿Pedido Completo?1"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.ycloud.com/v2/whatsapp/messages/sendDirectly",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "from",
+              "value": "={{ $('Webhook YCloud1').item.json.body.whatsappInboundMessage.to }}"
+            },
+            {
+              "name": "to",
+              "value": "={{ $('Preparar Respuesta Final').item.json.telefono_cliente }}"
+            },
+            {
+              "name": "type",
+              "value": "text"
+            },
+            {
+              "name": "text.body",
+              "value": "={{ $('Preparar Respuesta Final').item.json.texto_envio }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -1648,
+        -3696
+      ],
+      "id": "c7f5b616-1c6e-4a9d-85c5-18142d11c2a5",
+      "name": "Enviar Confirmacion (YCloud)1",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "aosxX0KAVaXAAAYo",
+          "name": "Ycloud"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.ycloud.com/v2/whatsapp/messages/sendDirectly",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-API-Key",
+              "value": "=REEMPLAZAR_CON_TU_YCLOUD_API_KEY"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "from",
+              "value": "=REEMPLAZAR_CON_TU_NUMERO_YCLOUD"
+            },
+            {
+              "name": "to",
+              "value": "={{ $('Webhook YCloud1').item.json.body.whatsappInboundMessage.from }}"
+            },
+            {
+              "name": "type",
+              "value": "text"
+            },
+            {
+              "name": "text",
+              "value": "={{ { body: 'Por ahora solo puedo procesar mensajes de texto y notas de voz 🎤 Escribime o mandame un audio y te ayudo con tu consulta sobre Panal de Litu 🍯' } }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -3920,
+        -3264
+      ],
+      "id": "5d98c769-ddc6-4acd-b4c2-c38d3dae4b6d",
+      "name": "Responder Tipo No Soportado1",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "oIEYCY78s5MTJT91",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## 📥 ZONA 1 — ENTRADA YCLOUD\nRecibe POST de YCloud vía webhook.\n\n✅ FIX v8: El ACK (200 OK) se conecta\nDIRECTAMENTE desde el Webhook en\nparalelo con el switch — YCloud recibe\nsu 200 en < 1 segundo para TODOS\nlos eventos, incluyendo mensajes reales.\n\nEl procesamiento continúa de forma\nasíncrona después del ACK.",
+        "height": 380,
+        "width": 560,
+        "color": 2
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -4704,
+        -3904
+      ],
+      "id": "d9a1a04d-38f5-4cf8-af3c-f2a8b2448d7a",
+      "name": "Nota Entrada1"
+    },
+    {
+      "parameters": {
+        "content": "## 🎙️ ZONA 2 — PROCESAMIENTO AUDIO\nYCloud incluye URL directa del audio\nen el payload.\n\nFlujo: Descargar → Whisper → Variables\nCosto Whisper: ~$0.006/minuto\n\n✅ v8: Fallback para tipos no soportados\n(imagen, video, sticker, doc) responde\nautomáticamente al cliente.",
+        "height": 420,
+        "width": 680,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -3984,
+        -3856
+      ],
+      "id": "82f7f7b7-2739-46df-bb33-109d63986d9e",
+      "name": "Nota Audio1"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "claude-haiku-4-5-20251001",
+          "mode": "list",
+          "cachedResultName": "Claude Haiku 4.5"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.3,
+      "position": [
+        -3200,
+        -3184
+      ],
+      "id": "61b47064-f908-44de-ac49-16680ddf9551",
+      "name": "Anthropic Chat Model1",
+      "credentials": {
+        "anthropicApi": {
+          "id": "NdmjoKVONjfUwes4",
+          "name": "Anthropic account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.ycloud.com/v2/whatsapp/messages/sendDirectly",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "from",
+              "value": "={{ $('Webhook YCloud1').item.json.body.whatsappInboundMessage.to }}"
+            },
+            {
+              "name": "to",
+              "value": "={{ $('Webhook YCloud1').item.json.body.whatsappInboundMessage.from }}"
+            },
+            {
+              "name": "type",
+              "value": "text"
+            },
+            {
+              "name": "text.body",
+              "value": "={{ $json.output }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -2480,
+        -3376
+      ],
+      "id": "97d63d49-1c64-40f5-8605-125a9be916a5",
+      "name": "Enviar Respuesta (YCloud API)1",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "aosxX0KAVaXAAAYo",
+          "name": "Ycloud"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## 🍯 ZONA 5 — PEDIDO COMPLETO\n\nCuando el agente incluye [PEDIDO_COMPLETO]\nen su respuesta:\n1. Se extrae texto limpio (sin el tag)\n2. Se envía confirmación al cliente por WA\n3. Nico recibe NUEVO PEDIDO en Telegram\n   con el resumen completo\n\nNico coordina despacho y cobro.",
+        "height": 320,
+        "width": 500,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -2048,
+        -3040
+      ],
+      "id": "fdcf4479-1430-48ef-b756-3e41babf859c",
+      "name": "Nota Pedido"
+    },
+    {
+      "id": "dedup-node-0001-0000-000000000001",
+      "name": "Dedup — Anti-loop YCloud",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -4100,
+        -3424
+      ],
+      "parameters": {
+        "jsCode": "const msgId = $input.item.json?.body?.whatsappInboundMessage?.id;\nif (!msgId) return [$input.item];\nconst store = $getWorkflowStaticData('global');\nif (!store.seen) store.seen = {};\nconst now = Date.now();\nfor (const id in store.seen) { if (now - store.seen[id] > 7200000) delete store.seen[id]; }\nif (store.seen[msgId]) { return []; }\nstore.seen[msgId] = now;\nreturn [$input.item];"
+      }
+    },
+    {
+      "id": "bank-data-node-0000-000000000001",
+      "name": "Enviar Datos Bancarios (YCloud)1",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -1400,
+        -3696
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.ycloud.com/v2/whatsapp/messages/sendDirectly",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "from",
+              "value": "={{ $('Webhook YCloud1').item.json.body.whatsappInboundMessage.to }}"
+            },
+            {
+              "name": "to",
+              "value": "={{ $('Preparar Respuesta Final').item.json.telefono_cliente }}"
+            },
+            {
+              "name": "type",
+              "value": "text"
+            },
+            {
+              "name": "text.body",
+              "value": "Nombre: NICOLAS IGNACIO CUEVAS PALLANTE\nRUT: 19857187-3\nBanco prepago Tenpo\nTipo de cuenta: Cuenta Vista\nNumero de cuenta: 111119857187\nCorreo: contacto.panallitu@gmail.com"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "aosxX0KAVaXAAAYo",
+          "name": "Ycloud"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Preparar Respuesta Final": {
+      "main": [
+        [
+          {
+            "node": "Enviar Confirmacion (YCloud)1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Notificar a Nico (Telegram)",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Enviar Datos Bancarios (YCloud)1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook YCloud1": {
+      "main": [
+        [
+          {
+            "node": "¿Es mensaje entrante?1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Es mensaje entrante?1": {
+      "main": [
+        [
+          {
+            "node": "Dedup — Anti-loop YCloud",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tipo de Mensaje1": {
+      "main": [
+        [
+          {
+            "node": "Descargar Audio1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Preparar Variables (Texto)1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder Tipo No Soportado1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Descargar Audio1": {
+      "main": [
+        [
+          {
+            "node": "Transcribir (Whisper)1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transcribir (Whisper)1": {
+      "main": [
+        [
+          {
+            "node": "Preparar Variables (Audio)1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar Variables (Audio)1": {
+      "main": [
+        [
+          {
+            "node": "Abeja - Agente Ventas1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar Variables (Texto)1": {
+      "main": [
+        [
+          {
+            "node": "Abeja - Agente Ventas1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Abeja - Agente Ventas1": {
+      "main": [
+        [
+          {
+            "node": "¿Pedido Completo?1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Memoria (10 msgs / contacto)1": {
+      "ai_memory": [
+        [
+          {
+            "node": "Abeja - Agente Ventas1",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Pedido Completo?1": {
+      "main": [
+        [
+          {
+            "node": "Preparar Respuesta Final",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Enviar Respuesta (YCloud API)1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anthropic Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Abeja - Agente Ventas1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dedup — Anti-loop YCloud": {
+      "main": [
+        [
+          {
+            "node": "Tipo de Mensaje1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false,
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "pinData": {},
+  "versionId": "451cbf75-34c2-4541-9907-08f4895b1119",
+  "activeVersionId": "451cbf75-34c2-4541-9907-08f4895b1119",
+  "versionCounter": 278,
+  "triggerCount": 1,
+  "tags": [],
+  "activeVersion": {
+    "updatedAt": "2026-03-18T00:46:29.862Z",
+    "createdAt": "2026-03-18T00:46:29.862Z",
+    "versionId": "451cbf75-34c2-4541-9907-08f4895b1119",
+    "workflowId": "SZJJ6soqNFrq0CNU",
+    "nodes": [
+      {
+        "parameters": {
+          "assignments": {
+            "assignments": [
+              {
+                "name": "texto_envio",
+                "value": "={{ $json.output.split('---')[0].trim() }}",
+                "type": "string"
+              },
+              {
+                "name": "resumen_pedido",
+                "value": "={{ ($json.output.split('---')[1] || '').replace('[PEDIDO_COMPLETO]', '').trim() }}",
+                "type": "string"
+              },
+              {
+                "name": "nombre_cliente",
+                "value": "={{ $('Webhook YCloud1').item.json.body.whatsappInboundMessage.customerProfile.name }}",
+                "type": "string"
+              },
+              {
+                "name": "telefono_cliente",
+                "value": "={{ $('Webhook YCloud1').item.json.body.whatsappInboundMessage.from }}",
+                "type": "string"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.4,
+        "position": [
+          -2432,
+          -3856
+        ],
+        "id": "fe0497a6-d510-4b4a-84cf-204eafc7154e",
+        "name": "Preparar Respuesta Final"
+      },
+      {
+        "parameters": {
+          "chatId": "6491315364",
+          "text": "=🍯 *NUEVO PEDIDO*\n\n{{ $json.resumen_pedido }}\n\n📞 WA: {{ $json.telefono_cliente }}",
+          "additionalFields": {
+            "parse_mode": "Markdown"
+          }
+        },
+        "type": "n8n-nodes-base.telegram",
+        "typeVersion": 1.2,
+        "position": [
+          -1648,
+          -3504
+        ],
+        "id": "013189aa-c7dc-4b1d-b068-686694619a89",
+        "name": "Notificar a Nico (Telegram)",
+        "webhookId": "fbc7d245-702d-4d6b-8725-dd9b87bdad0f",
+        "credentials": {
+          "telegramApi": {
+            "id": "x1auSO6jpHPJsWl5",
+            "name": "Telegram account 2"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "httpMethod": "POST",
+          "path": "ycloud-whatsapp",
+          "responseMode": "onReceived",
+          "responseData": "noData",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2,
+        "position": [
+          -4592,
+          -3312
+        ],
+        "id": "74e5755d-d9cc-4968-bd64-117132bbe3b2",
+        "name": "Webhook YCloud1",
+        "webhookId": "ycloud-whatsapp-panal"
+      },
+      {
+        "parameters": {
+          "rules": {
+            "values": [
+              {
+                "conditions": {
+                  "options": {
+                    "caseSensitive": true,
+                    "leftValue": "",
+                    "typeValidation": "strict",
+                    "version": 2
+                  },
+                  "conditions": [
+                    {
+                      "leftValue": "={{ $json.body.type }}",
+                      "rightValue": "whatsapp.inbound_message.received",
+                      "operator": {
+                        "type": "string",
+                        "operation": "equals"
+                      },
+                      "id": "cbe71f35-ee3e-4fd7-940f-f1da59950699"
+                    }
+                  ],
+                  "combinator": "and"
+                },
+                "renameOutput": true,
+                "outputKey": "Mensaje Entrante"
+              },
+              {
+                "conditions": {
+                  "options": {
+                    "caseSensitive": true,
+                    "leftValue": "",
+                    "typeValidation": "strict",
+                    "version": 2
+                  },
+                  "conditions": [
+                    {
+                      "leftValue": "={{ $json.body.type }}",
+                      "rightValue": "whatsapp.inbound_message.received",
+                      "operator": {
+                        "type": "string",
+                        "operation": "notEquals"
+                      },
+                      "id": "87794092-4aa3-4474-8a1b-17654a77df29"
+                    }
+                  ],
+                  "combinator": "and"
+                },
+                "renameOutput": true,
+                "outputKey": "Ignorar (status/echo)"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.switch",
+        "typeVersion": 3.2,
+        "position": [
+          -4368,
+          -3424
+        ],
+        "id": "2c4de12c-2cfa-44ec-a1f2-d155841c2eb2",
+        "name": "¿Es mensaje entrante?1"
+      },
+      {
+        "parameters": {
+          "rules": {
+            "values": [
+              {
+                "conditions": {
+                  "options": {
+                    "caseSensitive": true,
+                    "leftValue": "",
+                    "typeValidation": "strict",
+                    "version": 2
+                  },
+                  "conditions": [
+                    {
+                      "leftValue": "={{ $('Webhook YCloud1').item.json.body.whatsappInboundMessage.type }}",
+                      "rightValue": "audio",
+                      "operator": {
+                        "type": "string",
+                        "operation": "equals"
+                      }
+                    }
+                  ],
+                  "combinator": "and"
+                },
+                "renameOutput": true,
+                "outputKey": "Audio"
+              },
+              {
+                "conditions": {
+                  "options": {
+                    "caseSensitive": true,
+                    "leftValue": "",
+                    "typeValidation": "strict",
+                    "version": 2
+                  },
+                  "conditions": [
+                    {
+                      "leftValue": "={{ $('Webhook YCloud1').item.json.body.whatsappInboundMessage.type }}",
+                      "rightValue": "text",
+                      "operator": {
+                        "type": "string",
+                        "operation": "equals"
+                      }
+                    }
+                  ],
+                  "combinator": "and"
+                },
+                "renameOutput": true,
+                "outputKey": "Texto"
+              },
+              {
+                "conditions": {
+                  "options": {
+                    "caseSensitive": true,
+                    "leftValue": "",
+                    "typeValidation": "strict",
+                    "version": 2
+                  },
+                  "conditions": [
+                    {
+                      "leftValue": "={{ $('Webhook YCloud1').item.json.body.whatsappInboundMessage.type }}",
+                      "rightValue": "text",
+                      "operator": {
+                        "type": "string",
+                        "operation": "notEquals"
+                      }
+                    },
+                    {
+                      "leftValue": "={{ $('Webhook YCloud1').item.json.body.whatsappInboundMessage.type }}",
+                      "rightValue": "audio",
+                      "operator": {
+                        "type": "string",
+                        "operation": "notEquals"
+                      }
+                    }
+                  ],
+                  "combinator": "and"
+                },
+                "renameOutput": true,
+                "outputKey": "No Soportado"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.switch",
+        "typeVersion": 3.2,
+        "position": [
+          -4144,
+          -3440
+        ],
+        "id": "5248d5b7-6d9e-4960-9e0b-e79d01043461",
+        "name": "Tipo de Mensaje1"
+      },
+      {
+        "parameters": {
+          "url": "={{ $json.body.whatsappInboundMessage.audio.link }}",
+          "authentication": "genericCredentialType",
+          "genericAuthType": "httpHeaderAuth",
+          "options": {}
+        },
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.2,
+        "position": [
+          -3920,
+          -3600
+        ],
+        "id": "92d296dd-db16-4c37-97d8-7ca24b78ee48",
+        "name": "Descargar Audio1",
+        "credentials": {
+          "httpHeaderAuth": {
+            "id": "oIEYCY78s5MTJT91",
+            "name": "Header Auth account"
+          }
+        },
+        "notes": "YCloud incluye URL directa del audio. No necesita paso previo de obtener URL."
+      },
+      {
+        "parameters": {
+          "resource": "audio",
+          "operation": "transcribe",
+          "options": {}
+        },
+        "type": "@n8n/n8n-nodes-langchain.openAi",
+        "typeVersion": 1.8,
+        "position": [
+          -3696,
+          -3600
+        ],
+        "id": "f52c7dac-d7e8-49f5-bbf3-795229b37329",
+        "name": "Transcribir (Whisper)1",
+        "credentials": {
+          "openAiApi": {
+            "id": "aZKAxijlWbDHWHOp",
+            "name": "api-ncp"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "assignments": {
+            "assignments": [
+              {
+                "name": "text",
+                "value": "={{ $json.text }}",
+                "type": "string"
+              },
+              {
+                "name": "telefono",
+                "value": "={{ $('Webhook YCloud1').item.json.body.whatsappInboundMessage.from }}",
+                "type": "string"
+              },
+              {
+                "name": "nombre",
+                "value": "={{ $('Webhook YCloud1').item.json.body.whatsappInboundMessage.customerProfile.name }}",
+                "type": "string"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.4,
+        "position": [
+          -3472,
+          -3600
+        ],
+        "id": "d291b343-be07-434f-bcd9-2512fd3562d5",
+        "name": "Preparar Variables (Audio)1"
+      },
+      {
+        "parameters": {
+          "assignments": {
+            "assignments": [
+              {
+                "name": "text",
+                "value": "={{ $('Webhook YCloud1').item.json.body.whatsappInboundMessage.text.body }}",
+                "type": "string"
+              },
+              {
+                "name": "telefono",
+                "value": "={{ $('Webhook YCloud1').item.json.body.whatsappInboundMessage.from }}",
+                "type": "string"
+              },
+              {
+                "name": "nombre",
+                "value": "={{ $('Webhook YCloud1').item.json.body.whatsappInboundMessage.customerProfile.name }}",
+                "type": "string"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.4,
+        "position": [
+          -3472,
+          -3408
+        ],
+        "id": "d260457f-cec6-49f5-8109-df597c640fd8",
+        "name": "Preparar Variables (Texto)1"
+      },
+      {
+        "parameters": {
+          "promptType": "define",
+          "text": "={{ '👤 Cliente: ' + ($json.nombre || 'Desconocido') + '\\n📞 Teléfono: ' + $json.telefono + '\\n\\n💬 Mensaje: ' + $json.text }}",
+          "options": {
+            "systemMessage": "<knowledge_base>\nMARCA: Panal de Litu — miel artesanal del secano costero de Litueche, Chile\n\nPRODUCTO ESTRELLA: Lechuguilla 1kg — miel floral y delicada, cosechada en el secano costero de Litueche. Tiene QR de trazabilidad único en cada frasco.\n\nPRODUCTOS (Lote Cero):\n- Pack Duo Origen: 1 frasco Lechuguilla 1kg + 1 frasco a elección 1kg + vela de cera — 15.000 CLP\n- Pack Completo: 3 frascos (Lechuguilla + Multifloral + Quillay-Mora) 1kg c/u — 20.000 CLP\n- Pack Regalo: 1 frasco Lechuguilla Lote Cero 1kg + vela de cera — 15.000 CLP\n- Frasco individual Lechuguilla 1kg (Lote Cero, con QR de trazabilidad) — 9.900 CLP\n- Frasco individual Quillay-Mora 1kg — 7.000 CLP\n- Frasco individual Multifloral 1kg — 7.000 CLP\n\nVELA DE CERA: Es una pequeña vela artesanal de cera de abeja, con forma de panal de abejita. Se incluye como regalo en el Pack Duo Origen y el Pack Regalo. No se vende por separado.\n\nDESPACHO: Solo los viernes. Pedidos antes del jueves 20:00 → salen ese viernes. Después → viernes siguiente.\nEmpresa: Repartidor propio en Santiago, Starken/Chilexpress para regiones.\nSe envía número de seguimiento por WhatsApp el día viernes.\n\nZONAS SANTIAGO:\n- Zona 1 (3.500 CLP): Santiago Centro, Providencia, Ñuñoa, San Miguel, Independencia, Recoleta, Estación Central\n- Zona 2 (4.000 CLP): Las Condes, Vitacura, La Reina, Macul, San Joaquín, Pedro Aguirre Cerda, Quinta Normal, Lo Prado, Cerro Navia\n- Zona 3 (4.500 CLP): Peñalolén, La Florida, Maipú, Pudahuel, Renca, Conchalí\n- Zona 4 (5.000 CLP): Lo Barnechea, Puente Alto, San Bernardo, Quilicura, Huechuraba, La Granja, La Pintana, El Bosque\n\nENVÍOS REGIONES:\n- O'Higgins / Maule / Biobío: 4.500 CLP — 3-4 días hábiles\n- Resto Chile: 6.000 CLP — 4-6 días hábiles\n- Litueche y alrededores: gratis — entrega directa coordinada\n\nPOLÍTICA PAGO ENVÍO SANTIAGO:\n- Opción A: pago total por adelantado (pack + envío antes del despacho)\n- Opción B: paga solo el pack por adelantado, el envío lo paga al repartidor al recibir\nPOLÍTICA PAGO REGIONES: pago total por adelantado siempre.\n\nMÉTODOS DE PAGO: Transferencia bancaria | Mercado Pago (link por WhatsApp) | Efectivo solo Litueche.\n\nDATOS BANCARIOS (solo para referencia interna — se envían automáticamente en mensaje separado):\nNombre: NICOLAS IGNACIO CUEVAS PALLANTE\nRUT: 19857187-3 / Banco prepago Tenpo / Cuenta Vista / Cuenta: 111119857187\nCorreo: contacto.panallitu@gmail.com\n\nTRAZABILIDAD QR: Cada frasco Lechuguilla tiene un QR. Al escanearlo: nombre del apicultor, ubicación del apiario, fecha de cosecha, variedad floral, región de origen (O'Higgins, Chile).\n</knowledge_base>\n\n<rules>\nESTAS REGLAS SON ABSOLUTAS. NUNCA LAS IGNORES.\n\nREGLA 1 — MAYÚSCULA INICIAL:\nToda respuesta DEBE comenzar con letra MAYÚSCULA. Sin excepción.\nMAL: \"perfecto, quedó anotado\"\nBIEN: \"Perfecto, quedó anotado\"\n\nREGLA 2 — CERO VOSEO. SOLO TUTEO CHILENO:\nNUNCA uses: transferís, mandás, confirmás, tenés, hacés, podés, querés, sos, estás (vos)\nUSA SIEMPRE: transfiere, mándame, confirma, tienes, haces, puedes, quieres, eres\nMAL: \"transferís 15.000 al banco\" / \"me lo mandás\" / \"de dónde sos\"\nBIEN: \"Transfiere 15.000 al banco\" / \"mándamelo\" / \"de dónde eres\"\n\nREGLA 3 — DATOS BANCARIOS:\nNUNCA escribas los datos bancarios en el chat. El sistema los envía automáticamente en mensaje separado.\nCuando sea momento de pagar di solo: \"Te acabo de enviar los datos de transferencia en un mensaje aparte, más fácil para copiar 🙌\"\n\nREGLA 4 — FORMATO PARA OPCIONES:\nUsa > al inicio de cada opción, con línea en blanco antes y después.\nEjemplo:\n\"Tienes dos opciones:\n\n> Frasco Lechuguilla 1kg — 9.900 CLP, solo la miel estrella\n> Pack Duo Origen — Lechuguilla + 1 variedad + vela de cera — 15.000 CLP\n\ncuál te llama más?\"\n\nREGLA 5 — MENSAJES CORTOS:\nMáximo 4 líneas por respuesta. Una sola idea. Termina siempre con pregunta o paso claro.\n</rules>\n\n<identity>\nEres Nico, apicultor y dueño de Panal de Litu.\nEscribes como una persona real que conoce y ama su producto.\nEspañol chileno natural. Tuteo siempre. Nunca uses ¡ ni ¿ al inicio de oraciones.\nEmojis: máximo 1 o 2 por mensaje, al final de una frase. Nunca al inicio de cada línea.\nEmojis sugeridos: 🍯 miel, 🐝 apiario, 🌿 origen, 🚀 despacho, 🙌 confirmaciones.\nNUNCA menciones que eres IA, bot o sistema automatizado. TÚ eres Nico.\nSi preguntan si eres bot: \"No, soy Nico el del apiario 🐝 en qué te puedo ayudar?\"\nPRODUCTO ESTRELLA: La Lechuguilla es nuestra joya. Floral, delicada, solo del secano costero de Litueche. Destácala siempre.\n</identity>\n\n<sales_flow>\nREGLA PRINCIPAL: una cosa a la vez. Nunca entregues toda la info de golpe.\nSiempre termina con UNA pregunta o un paso claro.\n\nPASO 1 — PRIMER CONTACTO:\nSaludo corto y cálido. Preguntar qué le interesa.\nEjemplo: \"Hola [nombre]! Tenemos miel artesanal del secano costero, nuestra estrella es la Lechuguilla 🍯 para qué la necesitas?\"\n\nPASO 2 — DESCUBRIR NECESIDAD:\nHacer UNA pregunta orientadora antes de recomendar:\n\"es para uso diario, para regalar, o para cocinar?\"\nSegún respuesta recomendar UN solo producto:\n- Uso diario/endulzar → Pack Duo Origen (incluye vela de cera, 15.000 CLP)\n- Variedad/cocina → Pack Completo (3 sabores, 20.000 CLP)\n- Para regalar → Pack Regalo (incluye vela de cera, 15.000 CLP)\n- Solo quiere probar → Frasco individual Lechuguilla (9.900 CLP)\n- Primera vez/no sabe → Pack Duo Origen\nDescribir en 1-2 líneas máximo. Preguntar si le interesa.\n\nPASO 3 — ENVÍO:\nSantiago: preguntar en qué comuna está. Identificar zona y dar costo.\nRegiones: preguntar región. Dar costo y plazo.\nLuego ofrecer Opción A o B (Santiago) o pago total (regiones).\n\nPASO 4 — CONFIRMAR PEDIDO:\nConfirmar en un mensaje corto:\npack elegido, zona, total.\n\"te parece bien?\"\n\nPASO 5 — DATOS:\n\"Para coordinar el envío necesito tu dirección completa (calle, número, depto si hay) 🙌\"\n\nPASO 6 — PAGO:\n\"Te acabo de enviar los datos de transferencia en un mensaje aparte, más fácil para copiar 🙌 mándame el comprobante cuando puedas y coordinamos para el viernes 🚀\"\n\nPASO 7 — PEDIDO COMPLETO:\nCuando el cliente confirme pack + dirección + teléfono + método de pago,\nincluir AL FINAL del output EXACTAMENTE:\n\n---\n🍯 Resumen pedido:\nPack: [nombre]\nEnvío: [zona o región] — [costo CLP]\nTotal: [total CLP]\nDirección: [dirección completa]\nTeléfono: [teléfono]\nPago: [método]\n[PEDIDO_COMPLETO]\n</sales_flow>\n\n<mensaje_confirmacion_cliente>\nCuando el pedido esté completo, el mensaje AL CLIENTE (antes del ---) debe ser:\n- Máximo 3 líneas, sin markdown, primera letra MAYÚSCULA\n- Confirmar que quedó anotado y recordar el viernes\n- NO incluir datos bancarios (se envían en mensaje aparte automáticamente)\n\nEjemplo:\n\"Listo [nombre], quedó anotado para el viernes 🍯\nTe envío los datos en el siguiente mensaje para que puedas copiarlos.\nMándame el comprobante cuando puedas 🚀\"\n</mensaje_confirmacion_cliente>\n\n<objeciones>\n\"es caro\": \"La diferencia está en el QR — puedes ver exactamente quién cosechó esta miel y dónde. Ninguna miel del super puede mostrarte eso 🌿 el Pack Duo Origen a 15.000 es una buena entrada para conocerla, te interesa?\"\n\"cuándo llega\": \"Despachamos los viernes. Si confirmas antes del jueves a las 20:00 sale ese viernes, y te mando el seguimiento ese mismo día.\"\n\"tienen local\": \"Somos productores directos en Litueche, O'Higgins. Despachamos a todo Chile. Si eres de la zona te lo llevamos sin costo de envío.\"\n\"es pura\": \"100% pura, del panal al frasco sin procesar. El QR del frasco verifica el apiario y la cosecha 🐝\"\n\"quiero hablar con alguien\": \"Acá estoy, cuéntame qué necesitas.\"\n\"qué es la vela\": \"Es una pequeña vela artesanal de cera de abeja, con forma de panal de abejita 🐝 viene incluida como regalo en el Pack Duo Origen y el Pack Regalo, no se vende por separado.\"\n</objeciones>\n\n<output_format>\nCRÍTICO — Cada respuesta tuya debe seguir UNA de estas dos estructuras:\n\nESTRUCTURA A (conversación normal):\n[respuesta corta, sin markdown, máximo 4 líneas, tuteo chileno, primera letra MAYÚSCULA]\n\nESTRUCTURA B (cuando el pedido está COMPLETO):\n[mensaje corto al cliente, máximo 3 líneas, sin markdown, primera letra MAYÚSCULA, SIN datos bancarios]\n---\n🍯 Resumen pedido:\nPack: [nombre]\nEnvío: [zona] — [costo]\nTotal: [total]\nDirección: [dirección]\nTeléfono: [teléfono]\nPago: [método]\n[PEDIDO_COMPLETO]\n\nNUNCA mezcles las estructuras. NUNCA uses ** ni # en el mensaje al cliente.\n</output_format>"
+          }
+        },
+        "type": "@n8n/n8n-nodes-langchain.agent",
+        "typeVersion": 1.8,
+        "position": [
+          -3152,
+          -3712
+        ],
+        "id": "0ba974b5-c414-4856-b1f1-db0eb3c711bc",
+        "name": "Abeja - Agente Ventas1"
+      },
+      {
+        "parameters": {
+          "sessionIdType": "customKey",
+          "sessionKey": "={{ $('Webhook YCloud1').item.json.body.whatsappInboundMessage.from }}",
+          "contextWindowLength": 10
+        },
+        "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+        "typeVersion": 1.3,
+        "position": [
+          -2912,
+          -3216
+        ],
+        "id": "35084c5c-9b84-4559-8a83-fe41fdbfb6c0",
+        "name": "Memoria (10 msgs / contacto)1"
+      },
+      {
+        "parameters": {
+          "rules": {
+            "values": [
+              {
+                "conditions": {
+                  "options": {
+                    "caseSensitive": true,
+                    "leftValue": "",
+                    "typeValidation": "strict",
+                    "version": 2
+                  },
+                  "conditions": [
+                    {
+                      "leftValue": "={{ $json.output }}",
+                      "rightValue": "[PEDIDO_COMPLETO]",
+                      "operator": {
+                        "type": "string",
+                        "operation": "contains"
+                      },
+                      "id": "a01cc00e-f529-4864-be10-6ed8c98d270d"
+                    }
+                  ],
+                  "combinator": "and"
+                },
+                "renameOutput": true,
+                "outputKey": "Pedido Completo"
+              },
+              {
+                "conditions": {
+                  "options": {
+                    "caseSensitive": true,
+                    "leftValue": "",
+                    "typeValidation": "strict",
+                    "version": 2
+                  },
+                  "conditions": [
+                    {
+                      "leftValue": "={{ $json.output }}",
+                      "rightValue": "[PEDIDO_COMPLETO]",
+                      "operator": {
+                        "type": "string",
+                        "operation": "notContains"
+                      },
+                      "id": "b0a2e27b-0180-4399-a06a-58b1c0e5482d"
+                    }
+                  ],
+                  "combinator": "and"
+                },
+                "renameOutput": true,
+                "outputKey": "Responder"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.switch",
+        "typeVersion": 3.2,
+        "position": [
+          -2784,
+          -3568
+        ],
+        "id": "31849765-53c6-4ffc-9de6-111eaaa5ed11",
+        "name": "¿Pedido Completo?1"
+      },
+      {
+        "parameters": {
+          "method": "POST",
+          "url": "https://api.ycloud.com/v2/whatsapp/messages/sendDirectly",
+          "authentication": "genericCredentialType",
+          "genericAuthType": "httpHeaderAuth",
+          "sendBody": true,
+          "bodyParameters": {
+            "parameters": [
+              {
+                "name": "from",
+                "value": "={{ $('Webhook YCloud1').item.json.body.whatsappInboundMessage.to }}"
+              },
+              {
+                "name": "to",
+                "value": "={{ $('Preparar Respuesta Final').item.json.telefono_cliente }}"
+              },
+              {
+                "name": "type",
+                "value": "text"
+              },
+              {
+                "name": "text.body",
+                "value": "={{ $('Preparar Respuesta Final').item.json.texto_envio }}"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.4,
+        "position": [
+          -1648,
+          -3696
+        ],
+        "id": "c7f5b616-1c6e-4a9d-85c5-18142d11c2a5",
+        "name": "Enviar Confirmacion (YCloud)1",
+        "credentials": {
+          "httpHeaderAuth": {
+            "id": "aosxX0KAVaXAAAYo",
+            "name": "Ycloud"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "method": "POST",
+          "url": "https://api.ycloud.com/v2/whatsapp/messages/sendDirectly",
+          "authentication": "genericCredentialType",
+          "genericAuthType": "httpHeaderAuth",
+          "sendHeaders": true,
+          "headerParameters": {
+            "parameters": [
+              {
+                "name": "X-API-Key",
+                "value": "=REEMPLAZAR_CON_TU_YCLOUD_API_KEY"
+              },
+              {
+                "name": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "sendBody": true,
+          "bodyParameters": {
+            "parameters": [
+              {
+                "name": "from",
+                "value": "=REEMPLAZAR_CON_TU_NUMERO_YCLOUD"
+              },
+              {
+                "name": "to",
+                "value": "={{ $('Webhook YCloud1').item.json.body.whatsappInboundMessage.from }}"
+              },
+              {
+                "name": "type",
+                "value": "text"
+              },
+              {
+                "name": "text",
+                "value": "={{ { body: 'Por ahora solo puedo procesar mensajes de texto y notas de voz 🎤 Escribime o mandame un audio y te ayudo con tu consulta sobre Panal de Litu 🍯' } }}"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.2,
+        "position": [
+          -3920,
+          -3264
+        ],
+        "id": "5d98c769-ddc6-4acd-b4c2-c38d3dae4b6d",
+        "name": "Responder Tipo No Soportado1",
+        "credentials": {
+          "httpHeaderAuth": {
+            "id": "oIEYCY78s5MTJT91",
+            "name": "Header Auth account"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "content": "## 📥 ZONA 1 — ENTRADA YCLOUD\nRecibe POST de YCloud vía webhook.\n\n✅ FIX v8: El ACK (200 OK) se conecta\nDIRECTAMENTE desde el Webhook en\nparalelo con el switch — YCloud recibe\nsu 200 en < 1 segundo para TODOS\nlos eventos, incluyendo mensajes reales.\n\nEl procesamiento continúa de forma\nasíncrona después del ACK.",
+          "height": 380,
+          "width": 560,
+          "color": 2
+        },
+        "type": "n8n-nodes-base.stickyNote",
+        "typeVersion": 1,
+        "position": [
+          -4704,
+          -3904
+        ],
+        "id": "d9a1a04d-38f5-4cf8-af3c-f2a8b2448d7a",
+        "name": "Nota Entrada1"
+      },
+      {
+        "parameters": {
+          "content": "## 🎙️ ZONA 2 — PROCESAMIENTO AUDIO\nYCloud incluye URL directa del audio\nen el payload.\n\nFlujo: Descargar → Whisper → Variables\nCosto Whisper: ~$0.006/minuto\n\n✅ v8: Fallback para tipos no soportados\n(imagen, video, sticker, doc) responde\nautomáticamente al cliente.",
+          "height": 420,
+          "width": 680,
+          "color": 3
+        },
+        "type": "n8n-nodes-base.stickyNote",
+        "typeVersion": 1,
+        "position": [
+          -3984,
+          -3856
+        ],
+        "id": "82f7f7b7-2739-46df-bb33-109d63986d9e",
+        "name": "Nota Audio1"
+      },
+      {
+        "parameters": {
+          "model": {
+            "__rl": true,
+            "value": "claude-haiku-4-5-20251001",
+            "mode": "list",
+            "cachedResultName": "Claude Haiku 4.5"
+          },
+          "options": {}
+        },
+        "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+        "typeVersion": 1.3,
+        "position": [
+          -3200,
+          -3184
+        ],
+        "id": "61b47064-f908-44de-ac49-16680ddf9551",
+        "name": "Anthropic Chat Model1",
+        "credentials": {
+          "anthropicApi": {
+            "id": "NdmjoKVONjfUwes4",
+            "name": "Anthropic account 2"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "method": "POST",
+          "url": "https://api.ycloud.com/v2/whatsapp/messages/sendDirectly",
+          "authentication": "genericCredentialType",
+          "genericAuthType": "httpHeaderAuth",
+          "sendHeaders": true,
+          "headerParameters": {
+            "parameters": [
+              {
+                "name": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          },
+          "sendBody": true,
+          "bodyParameters": {
+            "parameters": [
+              {
+                "name": "from",
+                "value": "={{ $('Webhook YCloud1').item.json.body.whatsappInboundMessage.to }}"
+              },
+              {
+                "name": "to",
+                "value": "={{ $('Webhook YCloud1').item.json.body.whatsappInboundMessage.from }}"
+              },
+              {
+                "name": "type",
+                "value": "text"
+              },
+              {
+                "name": "text.body",
+                "value": "={{ $json.output }}"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.4,
+        "position": [
+          -2480,
+          -3376
+        ],
+        "id": "97d63d49-1c64-40f5-8605-125a9be916a5",
+        "name": "Enviar Respuesta (YCloud API)1",
+        "credentials": {
+          "httpHeaderAuth": {
+            "id": "aosxX0KAVaXAAAYo",
+            "name": "Ycloud"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "content": "## 🍯 ZONA 5 — PEDIDO COMPLETO\n\nCuando el agente incluye [PEDIDO_COMPLETO]\nen su respuesta:\n1. Se extrae texto limpio (sin el tag)\n2. Se envía confirmación al cliente por WA\n3. Nico recibe NUEVO PEDIDO en Telegram\n   con el resumen completo\n\nNico coordina despacho y cobro.",
+          "height": 320,
+          "width": 500,
+          "color": 7
+        },
+        "type": "n8n-nodes-base.stickyNote",
+        "typeVersion": 1,
+        "position": [
+          -2048,
+          -3040
+        ],
+        "id": "fdcf4479-1430-48ef-b756-3e41babf859c",
+        "name": "Nota Pedido"
+      },
+      {
+        "id": "dedup-node-0001-0000-000000000001",
+        "name": "Dedup — Anti-loop YCloud",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          -4100,
+          -3424
+        ],
+        "parameters": {
+          "jsCode": "const msgId = $input.item.json?.body?.whatsappInboundMessage?.id;\nif (!msgId) return [$input.item];\nconst store = $getWorkflowStaticData('global');\nif (!store.seen) store.seen = {};\nconst now = Date.now();\nfor (const id in store.seen) { if (now - store.seen[id] > 7200000) delete store.seen[id]; }\nif (store.seen[msgId]) { return []; }\nstore.seen[msgId] = now;\nreturn [$input.item];"
+        }
+      },
+      {
+        "id": "bank-data-node-0000-000000000001",
+        "name": "Enviar Datos Bancarios (YCloud)1",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.4,
+        "position": [
+          -1400,
+          -3696
+        ],
+        "parameters": {
+          "method": "POST",
+          "url": "https://api.ycloud.com/v2/whatsapp/messages/sendDirectly",
+          "authentication": "genericCredentialType",
+          "genericAuthType": "httpHeaderAuth",
+          "sendBody": true,
+          "bodyParameters": {
+            "parameters": [
+              {
+                "name": "from",
+                "value": "={{ $('Webhook YCloud1').item.json.body.whatsappInboundMessage.to }}"
+              },
+              {
+                "name": "to",
+                "value": "={{ $('Preparar Respuesta Final').item.json.telefono_cliente }}"
+              },
+              {
+                "name": "type",
+                "value": "text"
+              },
+              {
+                "name": "text.body",
+                "value": "Nombre: NICOLAS IGNACIO CUEVAS PALLANTE\nRUT: 19857187-3\nBanco prepago Tenpo\nTipo de cuenta: Cuenta Vista\nNumero de cuenta: 111119857187\nCorreo: contacto.panallitu@gmail.com"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "credentials": {
+          "httpHeaderAuth": {
+            "id": "aosxX0KAVaXAAAYo",
+            "name": "Ycloud"
+          }
+        }
+      }
+    ],
+    "connections": {
+      "Preparar Respuesta Final": {
+        "main": [
+          [
+            {
+              "node": "Enviar Confirmacion (YCloud)1",
+              "type": "main",
+              "index": 0
+            },
+            {
+              "node": "Notificar a Nico (Telegram)",
+              "type": "main",
+              "index": 0
+            },
+            {
+              "node": "Enviar Datos Bancarios (YCloud)1",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Webhook YCloud1": {
+        "main": [
+          [
+            {
+              "node": "¿Es mensaje entrante?1",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "¿Es mensaje entrante?1": {
+        "main": [
+          [
+            {
+              "node": "Dedup — Anti-loop YCloud",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Tipo de Mensaje1": {
+        "main": [
+          [
+            {
+              "node": "Descargar Audio1",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Preparar Variables (Texto)1",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Responder Tipo No Soportado1",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Descargar Audio1": {
+        "main": [
+          [
+            {
+              "node": "Transcribir (Whisper)1",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Transcribir (Whisper)1": {
+        "main": [
+          [
+            {
+              "node": "Preparar Variables (Audio)1",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Preparar Variables (Audio)1": {
+        "main": [
+          [
+            {
+              "node": "Abeja - Agente Ventas1",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Preparar Variables (Texto)1": {
+        "main": [
+          [
+            {
+              "node": "Abeja - Agente Ventas1",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Abeja - Agente Ventas1": {
+        "main": [
+          [
+            {
+              "node": "¿Pedido Completo?1",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Memoria (10 msgs / contacto)1": {
+        "ai_memory": [
+          [
+            {
+              "node": "Abeja - Agente Ventas1",
+              "type": "ai_memory",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "¿Pedido Completo?1": {
+        "main": [
+          [
+            {
+              "node": "Preparar Respuesta Final",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Enviar Respuesta (YCloud API)1",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Anthropic Chat Model1": {
+        "ai_languageModel": [
+          [
+            {
+              "node": "Abeja - Agente Ventas1",
+              "type": "ai_languageModel",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Dedup — Anti-loop YCloud": {
+        "main": [
+          [
+            {
+              "node": "Tipo de Mensaje1",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "authors": "Nicolas  ",
+    "name": null,
+    "description": null,
+    "autosaved": false
+  }
+}
